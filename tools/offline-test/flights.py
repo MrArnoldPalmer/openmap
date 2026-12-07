@@ -364,6 +364,18 @@ class FlightMasterMapTests(unittest.TestCase):
         self.assertFalse(lua.eval("FlightSetOn()"))
         self.assertFalse(lua.eval("mod.FlightMasterOpen()"))
 
+    def test_a_map_left_to_blizzard_or_the_controller_view_keeps_the_game_one(self):
+        lua = self.lua
+        lua.execute("mod.IsStitched = function() return false end")     # (the Gamepad UI's map, left to Blizzard)
+        lua.execute(f"TalkToFlightMaster(nil, {AT_CROSSROADS})")
+        self.assertFalse(lua.eval("WorldMapFrame.shown"))
+        self.assertEqual(lua.eval("TaxiFrame.alpha"), 1)
+        lua = self.load()
+        lua.execute("mod.PadViewOn = function() return true end")
+        lua.execute(f"TalkToFlightMaster(nil, {AT_CROSSROADS})")
+        self.assertFalse(lua.eval("WorldMapFrame.shown"))
+        self.assertEqual(lua.eval("TaxiFrame.alpha"), 1)
+
     def test_a_flight_master_not_on_the_map_keeps_the_game_one(self):
         lua = self.lua
         lua.execute('TalkToFlightMaster(nil, { id = 4, kind = "CURRENT" })')

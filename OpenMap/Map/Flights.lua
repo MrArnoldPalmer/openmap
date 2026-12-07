@@ -408,7 +408,7 @@ local function Fly(id, now)
 	if not (master.on and s and s.kind == "REACHABLE") then return end
 	if mod.db.flightConfirm and not now then
 		StaticPopup_Show("OPENMAP_FLY", F.nodes[id][1], table.concat((FlightDetails(id)), "   "),
-			{ slot = s.slot, name = TaxiNodeName(s.slot) })
+			{ slot = s.slot, name = ns.Safe.Call(TaxiNodeName, s.slot) })
 	else
 		TakeTaxiNode(s.slot)
 	end
@@ -420,7 +420,7 @@ StaticPopupDialogs.OPENMAP_FLY = {
 	button2 = NO,
 	-- (the flight master's list can change while it's asked: only the same slot, still the same place)
 	OnAccept = function(_, data)
-		if data and master.on and TaxiNodeName(data.slot) == data.name then TakeTaxiNode(data.slot) end
+		if data and data.name and master.on and ns.Safe.Call(TaxiNodeName, data.slot) == data.name then TakeTaxiNode(data.slot) end
 	end,
 	timeout = 0,
 	whileDead = false,
@@ -501,10 +501,10 @@ end
 -- master's on OpenMap's map: another continent's) the game's flight map back
 local function MasterReady(tries)
 	if not master.on then return end
-	if not set or not mod.IsStitched or not mod.IsStitched() then
-		if tries < 20 then C_Timer.After(0.1, function() MasterReady(tries + 1) end) return end
-	end
-	ReadSlots()
+	local stitched = set and mod.IsStitched and mod.IsStitched()
+	if not stitched and tries < 20 then C_Timer.After(0.1, function() MasterReady(tries + 1) end) return end
+	-- (still not OpenMap's map, e.g. the Gamepad UI's, left to Blizzard: the game's flight map)
+	if stitched then ReadSlots() else master.here = nil end
 	if not master.here then
 		master.skip = true
 		CloseMaster()
@@ -515,9 +515,15 @@ local function MasterReady(tries)
 	if at and mod.ShowNow then mod.ShowNow(at[1], at[2], MASTER_ZOOM) end
 end
 
+-- the game's flight map to be this map's: on in Options, not turned down for this visit, out of a fight, and
+-- not with the controller view (PadView.lua: its own frames and A presses, not these icons' clicks)
+local function Wanted()
+	return mod.db.flightMasterMap and not master.skip and WorldMapFrame and not InCombatLockdown()
+		and not (mod.PadViewOn and mod.PadViewOn()) and true or false
+end
+
 function OpenMaster(frames)
-	if master.on or master.skip or not mod.db.flightMasterMap then return end
-	if not WorldMapFrame or InCombatLockdown() then return end
+	if master.on or not Wanted() then return end
 	local f = TaxiWindow()
 	-- (the game's window shows with the event or a frame later, its list filled then too)
 	if not f or (NumTaxiNodes() or 0) == 0 then
@@ -560,7 +566,7 @@ local function HookTaxiWindows()
 		if f and not hookedWindows[f] then
 			hookedWindows[f] = true
 			f:HookScript("OnShow", function(self)
-				if mod.db.flightMasterMap and not master.skip and not InCombatLockdown() then
+				if Wanted() then
 					HideTaxiWindow(self)
 				end
 			end)
