@@ -63,6 +63,8 @@ function S.Look() end
 routeLines = 0
 function S.ClearPinSet(set) if set == pinSets.route then routeLines = 0 end end
 function S.AddLine() routeLines = routeLines + 1 return Frame() end
+function S.SetPinSetOn(set, on) set.on = on end
+function FlightSetOn() return pinSets.flight.on end
 setmetatable(S, { __index = function() return function() end end })
 mod = { defaults = {}, db = { flight = true, foundOnly = false }, char = { flightsKnownV = 2 } }
 ns = { MapStitch = S, MapFlights = {
@@ -259,7 +261,7 @@ AT_CROSSROADS = '{ id = 1, kind = "CURRENT" }, { id = 2, kind = "REACHABLE" }, {
 
 
 class FlightMasterMapTests(unittest.TestCase):
-    """Options' "Use OpenMap at flight masters": the map as the flight map, the game's kept open unseen"""
+    """Options' "Use as flight master map": the map as the flight map, the game's kept open unseen"""
 
     def setUp(self):
         self.lua = self.load()
@@ -350,6 +352,17 @@ class FlightMasterMapTests(unittest.TestCase):
         lua.execute(f"TalkToFlightMaster(nil, {AT_CROSSROADS})")
         self.assertTrue(lua.eval("WorldMapFrame.shown"))
         self.assertEqual(lua.eval("TaxiFrame.alpha"), 0)
+
+    def test_flight_masters_off_shows_them_at_a_flight_master_only(self):
+        lua = self.lua
+        lua.execute("mod.db.flight = false")
+        lua.execute(f"TalkToFlightMaster(nil, {AT_CROSSROADS})")
+        self.assertTrue(lua.eval("WorldMapFrame.shown"))
+        self.assertTrue(lua.eval("FlightSetOn()"))
+        self.assertTrue(lua.eval("mod.FlightMasterOpen()"))     # (WorldMap.lua's Refresh keeps them on meanwhile)
+        lua.execute("LeaveFlightMaster()")
+        self.assertFalse(lua.eval("FlightSetOn()"))
+        self.assertFalse(lua.eval("mod.FlightMasterOpen()"))
 
     def test_a_flight_master_not_on_the_map_keeps_the_game_one(self):
         lua = self.lua
