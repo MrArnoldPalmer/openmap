@@ -6,8 +6,8 @@
 --     flight paths, with the stops and a time estimate
 --   * times: measured from your own flights once you've flown a leg, otherwise
 --     the path's length at SPEED yards a second
---   * at a flight master (Options' "Use OpenMap at flight masters"): this map instead of the
---     game's flight map, its flight masters clicked to fly there
+--   * at a flight master (Options' "Use as flight master map"): this map instead of the
+--     game's flight map, its flight masters clicked to fly there (shown then, Flight masters off too)
 --------------------------------------------------------------------------------
 
 local _, ns = ...
@@ -476,7 +476,10 @@ local function CloseMaster()
 	end
 	master.shownByUs = false
 	RestoreTaxiWindow()
-	if set then RefreshLook() end
+	if set then
+		S.SetPinSetOn(set, mod.db.flight ~= false)
+		RefreshLook()
+	end
 end
 
 local function StandardButton()
@@ -513,7 +516,7 @@ local function MasterReady(tries)
 end
 
 function OpenMaster(frames)
-	if master.on or master.skip or not mod.db.flightMasterMap or mod.db.flight == false then return end
+	if master.on or master.skip or not mod.db.flightMasterMap then return end
 	if not WorldMapFrame or InCombatLockdown() then return end
 	local f = TaxiWindow()
 	-- (the game's window shows with the event or a frame later, its list filled then too)
@@ -531,6 +534,7 @@ function OpenMaster(frames)
 		return
 	end
 	StandardButton():Show()
+	if set then S.SetPinSetOn(set, true) end   -- (Flight masters off: shown here all the same)
 	MasterReady(0)
 end
 
@@ -556,7 +560,7 @@ local function HookTaxiWindows()
 		if f and not hookedWindows[f] then
 			hookedWindows[f] = true
 			f:HookScript("OnShow", function(self)
-				if mod.db.flightMasterMap and mod.db.flight ~= false and not master.skip and not InCombatLockdown() then
+				if mod.db.flightMasterMap and not master.skip and not InCombatLockdown() then
 					HideTaxiWindow(self)
 				end
 			end)
@@ -661,6 +665,8 @@ function mod:ForgetFlights()
 	ns:Print(ns.L["Learned flight paths forgotten for this character: talk to a flight master to learn the ones you have again."])
 end
 function mod.RefreshFlightsFound() if set then RefreshLook() end end
+-- (WorldMap.lua's Refresh: the flight masters shown while this map is a flight master's, Flight masters off too)
+function mod.FlightMasterOpen() return master.on and true or false end
 
 -- /openmap status: why flight masters might not show (#216)
 function mod.FlightStatus()

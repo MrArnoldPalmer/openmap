@@ -4,13 +4,14 @@
 
 ### New
 
-- **OpenMap at flight masters**: "Use OpenMap at flight masters", in the map's menu under Places and in
+- **OpenMap as the flight master map**: "Use as flight master map", in the map's menu under "The map" and in
   Options, opens the world map at a flight master instead of the game's flight map, on the flight master
-  you're at (in red). Click a flight master you can fly to and it asks, then flies you there (Shift-click
-  flies without asking; "Ask before flying" in Options turns the question off). Pointing at one shows the
-  cost, the stops, the time (measured once you've flown each leg) and the route. Closing the map closes the
-  flight master; the "Standard flight map" button on the map brings back the game's for that visit. A flight
-  master the map doesn't cover keeps the game's flight map. Off by default (#271).
+  you're at (in red), with the flight masters shown even when "Flight masters" is off. Click a flight master
+  you can fly to and it asks, then flies you there (Shift-click flies without asking; "Ask before flying" in
+  Options turns the question off). Pointing at one shows the cost, the stops, the time (measured once you've
+  flown each leg) and the route. Closing the map closes the flight master; the "Standard flight map" button on
+  the map brings back the game's for that visit. A flight master the map doesn't cover keeps the game's flight
+  map. Off by default (#271).
 
 ## v0.8.17 (2026-12-05)
 

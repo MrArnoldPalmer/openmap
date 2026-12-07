@@ -247,7 +247,6 @@ local function Rows()
 		optRow(L["Zeppelins"], "zeppelins", { atlas = "vehicle-air-horde", texture = "Interface\\Vehicles\\SeatIndicator\\Vehicle-HordeZeppelin", icon = true }),
 		optRow(L["Flight masters"], "flight", { atlas = faction == "Horde" and "TaxiNode_Horde" or "TaxiNode_Alliance",
 			texture = "Interface\\Icons\\Ability_Mount_Wyvern_01", icon = true }),
-		optRow(L["Use OpenMap at flight masters"], "flightMasterMap", { texture = "Interface\\TaxiFrame\\UI-Taxi-Icon-Green" }),
 		optRow(L["Only places you've found"], "foundOnly", Icon("INV_Misc_Spyglass_03")),
 		optRow(L["Boat and zeppelin routes"], "routes", { atlas = "Ships_CargoShip-Map", texture = "Interface\\Icons\\INV_Misc_Spyglass_02", icon = true }),
 		optRow(L["Your arrow"], "playerArrow", { texture = "Interface\\Minimap\\MinimapArrow" }),
@@ -392,6 +391,7 @@ local function Rows()
 	fromOptions(L["Full-screen map fills the width"], "fullWidth", Icon("INV_Misc_Map_01"))
 	fromOptions(L["Chat over the full-screen map"], "chatOverMap", Icon("INV_Letter_15"))
 	fromOptions(L["Lock the map window"], "lockWindow", Icon("INV_Misc_Map_01"))
+	rows[#rows + 1] = optRow(L["Use as flight master map"], "flightMasterMap", { texture = "Interface\\TaxiFrame\\UI-Taxi-Icon-Green" })
 	-- (here too, not only in Options: a player thought it gone)
 	fromOptions(L["OpenMap's map with the Gamepad UI (test)"], "padView", Icon("INV_Misc_Map_01"))
 	rows[#rows + 1] = { L["Up close"] }

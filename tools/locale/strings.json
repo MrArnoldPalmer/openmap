@@ -444,7 +444,7 @@
   "en": "Battleground maps",
   "where": [
    "Map/Battlegrounds.lua:230",
-   "Map/Panel.lua:285"
+   "Map/Panel.lua:284"
   ]
  },
  {
@@ -514,7 +514,7 @@
  {
   "en": "Boat and zeppelin routes",
   "where": [
-   "Map/Panel.lua:252",
+   "Map/Panel.lua:251",
    "Map/WorldMap.lua:2818"
   ]
  },
@@ -572,7 +572,7 @@
  {
   "en": "Buttons as edge tabs",
   "where": [
-   "Map/Panel.lua:360"
+   "Map/Panel.lua:359"
   ]
  },
  {
@@ -625,7 +625,7 @@
  {
   "en": "Chat over the full-screen map",
   "where": [
-   "Map/Panel.lua:393",
+   "Map/Panel.lua:392",
    "Map/Window.lua:847"
   ]
  },
@@ -743,7 +743,7 @@
  {
   "en": "Click: pick it, then click another flight master for the route and its time",
   "where": [
-   "Map/Flights.lua:597"
+   "Map/Flights.lua:601"
   ]
  },
  {
@@ -786,7 +786,7 @@
  {
   "en": "Click: show the route",
   "where": [
-   "Map/Flights.lua:595"
+   "Map/Flights.lua:599"
   ]
  },
  {
@@ -868,7 +868,7 @@
   "en": "Coordinates",
   "where": [
    "Map/Extras.lua:1356",
-   "Map/Panel.lua:359"
+   "Map/Panel.lua:358"
   ]
  },
  {
@@ -918,7 +918,7 @@
  {
   "en": "Darken unexplored areas",
   "where": [
-   "Map/Panel.lua:341"
+   "Map/Panel.lua:340"
   ]
  },
  {
@@ -1144,7 +1144,7 @@
  {
   "en": "Dungeon bosses",
   "where": [
-   "Map/Panel.lua:289"
+   "Map/Panel.lua:288"
   ]
  },
  {
@@ -1157,7 +1157,7 @@
   "en": "Dungeon maps",
   "where": [
    "Map/Dungeons.lua:2434",
-   "Map/Panel.lua:282"
+   "Map/Panel.lua:281"
   ]
  },
  {
@@ -1170,7 +1170,7 @@
   "en": "Dungeon maps inside dungeons",
   "where": [
    "Map/Dungeons.lua:2437",
-   "Map/Panel.lua:283"
+   "Map/Panel.lua:282"
   ]
  },
  {
@@ -1188,7 +1188,7 @@
  {
   "en": "Dungeon quests",
   "where": [
-   "Map/Panel.lua:292"
+   "Map/Panel.lua:291"
   ]
  },
  {
@@ -1200,7 +1200,7 @@
  {
   "en": "Dungeons",
   "where": [
-   "Map/Panel.lua:281"
+   "Map/Panel.lua:280"
   ]
  },
  {
@@ -1255,7 +1255,7 @@
  {
   "en": "Entrances open Dungeon Journal",
   "where": [
-   "Map/Panel.lua:295"
+   "Map/Panel.lua:294"
   ]
  },
  {
@@ -1333,7 +1333,7 @@
  {
   "en": "Fade icons while zooming",
   "where": [
-   "Map/Panel.lua:279"
+   "Map/Panel.lua:278"
   ]
  },
  {
@@ -1507,19 +1507,19 @@
   "en": "Friends on the map",
   "where": [
    "Map/Friends.lua:784",
-   "Map/Panel.lua:256"
+   "Map/Panel.lua:255"
   ]
  },
  {
   "en": "From %s: about %s",
   "where": [
-   "Map/Flights.lua:593"
+   "Map/Flights.lua:597"
   ]
  },
  {
   "en": "Full-screen map fills the width",
   "where": [
-   "Map/Panel.lua:392",
+   "Map/Panel.lua:391",
    "Map/Window.lua:840"
   ]
  },
@@ -1567,7 +1567,7 @@
   "en": "Guild members on the map",
   "where": [
    "Map/Friends.lua:786",
-   "Map/Panel.lua:257"
+   "Map/Panel.lua:256"
   ]
  },
  {
@@ -1610,13 +1610,13 @@
  {
   "en": "Hide unexplored areas",
   "where": [
-   "Map/Panel.lua:341"
+   "Map/Panel.lua:340"
   ]
  },
  {
   "en": "Hide world markers in instances",
   "where": [
-   "Map/Panel.lua:258",
+   "Map/Panel.lua:257",
    "Map/WorldMap.lua:2851"
   ]
  },
@@ -1721,7 +1721,7 @@
  {
   "en": "Improves performance",
   "where": [
-   "Map/Panel.lua:280"
+   "Map/Panel.lua:279"
   ]
  },
  {
@@ -1799,13 +1799,13 @@
  {
   "en": "Learned",
   "where": [
-   "Map/Flights.lua:587"
+   "Map/Flights.lua:591"
   ]
  },
  {
   "en": "Learned flight paths forgotten for this character: talk to a flight master to learn the ones you have again.",
   "where": [
-   "Map/Flights.lua:661"
+   "Map/Flights.lua:665"
   ]
  },
  {
@@ -1823,7 +1823,7 @@
  {
   "en": "Level ranges",
   "where": [
-   "Map/Panel.lua:288"
+   "Map/Panel.lua:287"
   ]
  },
  {
@@ -1854,7 +1854,7 @@
  {
   "en": "Lock the map window",
   "where": [
-   "Map/Panel.lua:394",
+   "Map/Panel.lua:393",
    "Map/Window.lua:850"
   ]
  },
@@ -2023,7 +2023,7 @@
   "en": "Minimap button",
   "where": [
    "Map/Launcher.lua:123",
-   "Map/Panel.lua:378"
+   "Map/Panel.lua:377"
   ]
  },
  {
@@ -2087,7 +2087,7 @@
  {
   "en": "Modern trainer icons",
   "where": [
-   "Map/Panel.lua:324",
+   "Map/Panel.lua:323",
    "Map/WorldMap.lua:2845"
   ]
  },
@@ -2100,7 +2100,7 @@
  {
   "en": "Move them beside it instead of hiding them",
   "where": [
-   "Map/Panel.lua:337"
+   "Map/Panel.lua:336"
   ]
  },
  {
@@ -2187,7 +2187,7 @@
   "en": "Not learned",
   "where": [
    "Map/Flights.lua:445",
-   "Map/Flights.lua:587"
+   "Map/Flights.lua:591"
   ]
  },
  {
@@ -2273,13 +2273,13 @@
  {
   "en": "Only for this character",
   "where": [
-   "Map/Panel.lua:348"
+   "Map/Panel.lua:347"
   ]
  },
  {
   "en": "Only places you've found",
   "where": [
-   "Map/Panel.lua:251",
+   "Map/Panel.lua:250",
    "Map/WorldMap.lua:2833"
   ]
  },
@@ -2350,7 +2350,7 @@
   "en": "OpenMap button on the map",
   "where": [
    "Map/Launcher.lua:125",
-   "Map/Panel.lua:361"
+   "Map/Panel.lua:360"
   ]
  },
  {
@@ -2465,14 +2465,14 @@
  {
   "en": "Overlapping icons",
   "where": [
-   "Map/Panel.lua:333"
+   "Map/Panel.lua:332"
   ]
  },
  {
   "en": "Party and raid members",
   "where": [
    "Map/Nav.lua:1579",
-   "Map/Panel.lua:255"
+   "Map/Panel.lua:254"
   ]
  },
  {
@@ -2528,7 +2528,7 @@
  {
   "en": "Profession trainers",
   "where": [
-   "Map/Panel.lua:317"
+   "Map/Panel.lua:316"
   ]
  },
  {
@@ -2577,7 +2577,7 @@
  {
   "en": "Questie icons",
   "where": [
-   "Map/Panel.lua:267"
+   "Map/Panel.lua:266"
   ]
  },
  {
@@ -2603,7 +2603,7 @@
  {
   "en": "Quests from every zone",
   "where": [
-   "Map/Panel.lua:262",
+   "Map/Panel.lua:261",
    "Map/WorldMap.lua:2848"
   ]
  },
@@ -2639,7 +2639,7 @@
  {
   "en": "Rare mobs",
   "where": [
-   "Map/Panel.lua:322",
+   "Map/Panel.lua:321",
    "Map/Townsfolk.lua:103"
   ]
  },
@@ -2736,7 +2736,7 @@
  {
   "en": "Responsive ocean & border",
   "where": [
-   "Map/Panel.lua:355",
+   "Map/Panel.lua:354",
    "Map/WorldMap.lua:2787"
   ]
  },
@@ -2913,7 +2913,7 @@
  {
   "en": "Show places to explore",
   "where": [
-   "Map/Panel.lua:351",
+   "Map/Panel.lua:350",
    "Map/WorldMap.lua:2811"
   ]
  },
@@ -2968,7 +2968,7 @@
  {
   "en": "Spirit healers",
   "where": [
-   "Map/Panel.lua:321",
+   "Map/Panel.lua:320",
    "Map/Townsfolk.lua:101"
   ]
  },
@@ -2987,7 +2987,7 @@
  {
   "en": "Standard flight map",
   "where": [
-   "Map/Flights.lua:486"
+   "Map/Flights.lua:489"
   ]
  },
  {
@@ -3055,7 +3055,7 @@
   ]
  },
  {
-  "en": "Talking to a flight master opens this map instead of the flight map: click a flight master to fly there. Point at one for its cost, stops, time and route. The map's \"Standard flight map\" button brings back the game's own for that visit.",
+  "en": "Talking to a flight master opens this map instead of the flight map, with the flight masters on it even when Flight masters is off: click one to fly there. Point at one for its cost, stops, time and route. The map's \"Standard flight map\" button brings back the game's own for that visit.",
   "where": [
    "Map/WorldMap.lua:2829"
   ]
@@ -3078,7 +3078,7 @@
   "en": "Terrain view from the whole world",
   "where": [
    "Map/Close.lua:992",
-   "Map/Panel.lua:369"
+   "Map/Panel.lua:368"
   ]
  },
  {
@@ -3139,7 +3139,7 @@
  {
   "en": "The OpenMap button is hidden. Its menu opens with /openmap, the minimap button or the minimap's AddOns list.",
   "where": [
-   "Map/Panel.lua:364"
+   "Map/Panel.lua:363"
   ]
  },
  {
@@ -3183,7 +3183,7 @@
  {
   "en": "The map",
   "where": [
-   "Map/Panel.lua:353"
+   "Map/Panel.lua:352"
   ]
  },
  {
@@ -3334,19 +3334,19 @@
   "where": [
    "Map/Nav.lua:564",
    "Map/Nav.lua:627",
-   "Map/Panel.lua:304"
+   "Map/Panel.lua:303"
   ]
  },
  {
   "en": "Townsfolk (needs Questie)",
   "where": [
-   "Map/Panel.lua:304"
+   "Map/Panel.lua:303"
   ]
  },
  {
   "en": "Townsfolk icons never cover another icon",
   "where": [
-   "Map/Panel.lua:334"
+   "Map/Panel.lua:333"
   ]
  },
  {
@@ -3380,7 +3380,7 @@
  {
   "en": "Unexplored areas",
   "where": [
-   "Map/Panel.lua:340",
+   "Map/Panel.lua:339",
    "Map/WorldMap.lua:2792"
   ]
  },
@@ -3423,9 +3423,9 @@
   ]
  },
  {
-  "en": "Use OpenMap at flight masters",
+  "en": "Use as flight master map",
   "where": [
-   "Map/Panel.lua:250",
+   "Map/Panel.lua:394",
    "Map/WorldMap.lua:2827"
   ]
  },
@@ -3634,14 +3634,14 @@
  {
   "en": "Your arrow",
   "where": [
-   "Map/Panel.lua:253",
+   "Map/Panel.lua:252",
    "Map/WorldMap.lua:2854"
   ]
  },
  {
   "en": "Your arrow over everything",
   "where": [
-   "Map/Panel.lua:254",
+   "Map/Panel.lua:253",
    "Map/WorldMap.lua:2856"
   ]
  },
@@ -3655,7 +3655,7 @@
  {
   "en": "Your drawings",
   "where": [
-   "Map/Panel.lua:259",
+   "Map/Panel.lua:258",
    "Map/Sketch.lua:677"
   ]
  },
@@ -3753,14 +3753,14 @@
  {
   "en": "Zone highlight on hover",
   "where": [
-   "Map/Panel.lua:357"
+   "Map/Panel.lua:356"
   ]
  },
  {
   "en": "Zone levels",
   "where": [
    "Map/Extras.lua:1358",
-   "Map/Panel.lua:358"
+   "Map/Panel.lua:357"
   ]
  },
  {
