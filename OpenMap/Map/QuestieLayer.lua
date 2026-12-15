@@ -25,7 +25,7 @@ local lib                       -- Questie's pin module, once it's one with a sh
 local zones                     -- every map under the world's: { mapID ... }
 local placed = {}               -- the maps the zones have been placed on: mapID -> true
 local host, box                 -- the map the box is set on, and the box: { x0, y0, x1, y1 }
-local level                     -- the base level asked for, or nil
+local level, lowLevel           -- the base levels asked for (quest icons', townsfolk's), or nil
 local failed                    -- Questie.API raised an error: left alone till the next reload
 
 local CALLS = { "SetWorldMapZoneTransform", "SetWorldMapViewport", "ClearWorldMapViewport", "SetWorldMapIconBaseFrameLevel" }
@@ -160,9 +160,11 @@ local function Sync()
 		if level then level = nil Ask(api.SetWorldMapIconBaseFrameLevel, nil) end
 		return
 	end
-	-- (its quest icons over every icon of OpenMap's, #92 #393; its townsfolk under most of them, over the art)
+	-- (its quest icons over every icon of OpenMap's, #92 #393; its townsfolk under them all, over the art: a
+	-- second level, Questie's PR 8791. A Questie without it takes the first for both)
 	local want = math.min(MOST_LEVEL, math.max((S.artTop or 0) + 1, S.iconLevel + ICONS_ABOVE + 1 - QUEST_OVER))
-	if want ~= level and Ask(api.SetWorldMapIconBaseFrameLevel, want) then level = want end
+	local low = math.min(want, (S.artTop or S.iconLevel) + 1)
+	if (want ~= level or low ~= lowLevel) and Ask(api.SetWorldMapIconBaseFrameLevel, want, low) then level, lowLevel = want, low end
 	local id = map:GetMapID()
 	if not id then return end
 	if id == S.WORLD then                                    -- (the whole world: Questie's own places are right)

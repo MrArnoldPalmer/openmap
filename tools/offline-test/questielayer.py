@@ -183,7 +183,7 @@ WOW_PROJECT_ID = 99
 
 LEVELS = r"""
 levels = {}
-local set = function(l) levels[#levels + 1] = l or "none" return true end
+local set = function(l, low) levels[#levels + 1] = l or "none" lowLevel = low return true end
 """
 
 
@@ -250,7 +250,12 @@ class Layer(unittest.TestCase):
         self.set_up()
         level = self.lua.eval("levels[#levels]")
         self.assertEqual(level + 4, 2091 + 5 + 1)           # (Questie's quest icons: 4 over the base, #393)
-        self.assertGreater(level, 2083)                     # (its townsfolk: over the art)
+        if self.lua.eval("lowLevel"):                       # (nil: a Questie from before its PR 8791)
+            low = self.lua.eval("lowLevel")
+            self.assertGreater(low, 2083)                   # its townsfolk: over the art ...
+            self.assertLess(low + 3, 2091)                  # ... and under OpenMap's icons, all four levels of them
+        else:
+            self.assertTrue(QUESTIE, "the townsfolk's own level never asked for")
 
     def test_the_games_own_map_as_questie_has_it(self):
         self.set_up()
