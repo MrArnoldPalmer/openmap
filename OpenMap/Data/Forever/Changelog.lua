@@ -6,6 +6,7 @@ local _, ns = ...
 ns.MapChangelog = {
 	{ version = "Unreleased", date = "", heads = { [1] = "Fixed", }, items = {
 		"|cff6e2c0aNo more freeze of many seconds as the map opens|r (#780, reported by Syntax555 from the Deeprun Tram): keeping townsfolk icons off other icons could take something far bigger than an icon for one, and fill the memory working out what it covers. Anything that size is now left out, and the icons are sorted out less often while the map opens.",
+		"|cff6e2c0aQuestie's icons keep working with its next version|r (#773, Logonz's heads-up and Questie API): Questie will draw all its map icons on one shared layer, which OpenMap's way of placing them couldn't follow. OpenMap now asks Questie to place them on the stitched map, the next zones' too, and still shows them in a fight and on the controller's map. Nothing changes with the Questie you have now.",
 	} },
 	{ version = "v0.8.19", date = "2026-12-13", heads = { [1] = "New", [2] = "Fixed", }, items = {
 		"|cff6e2c0aThe new raids' entrances on the map|r: Hyjal Summit by Nordrassil on Mount Hyjal, and the Barrow Deeps in Mount Hyjal's Tainted Foothills and in Winterspring, south of Lake Kel'Theril (#717, reported by D4rd0). The game's tables don't place them yet: the spots are from Icy Veins' entrance guides. The Barrow Deeps' third way in is inside Blackmaw Hold, behind its last boss.",

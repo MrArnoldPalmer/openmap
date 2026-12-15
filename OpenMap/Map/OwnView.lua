@@ -33,6 +33,7 @@ local strataOf = {}             -- OpenMap's icon layers -> their strata before 
 local ICON_STRATA = "HIGH"      -- the icons' strata on the view: over the art's (the map's own), whatever the levels
 local levelOf = {}              -- an addon's icon -> { level, fixed }: its own before (given back too)
 local drag                      -- { sx, sy, u, v, zoom, moved }: a drag under way
+local shared = false            -- an icon was taken from Questie's shared layer (QuestieLayer.lua)
 local scanAt = 0
 local placedScale             -- the view's scale your group's dots were last sized for
 
@@ -75,13 +76,13 @@ local at = {}
 local function ScanIcons()
 	wipe(at)
 	for name, lib in pairs(PinLibs()) do
-		local pins = lib.worldmapPins
+		local pins = mod.PinRegistry and mod.PinRegistry(lib) or lib.worldmapPins   -- (QuestieLayer.lua)
 		local questie = name == QUESTIE_LIB or name == mod.QUESTIE_MODULE
 		if type(pins) == "table" then
 			for icon, data in pairs(pins) do
 				if type(icon) == "table" and type(data) == "table" and icon.SetPoint and not (questie and icon.type == "line") then
 					local ok, wu, wv = pcall(IconWorld, icon, data)
-					if ok and wu and wv then at[icon] = { wu, wv, questie, tonumber(data.worldMapShowFlag) or 0 } end
+					if ok and wu and wv then at[icon] = { wu, wv, questie, tonumber(data.worldMapShowFlag) or 0, lib } end
 				end
 			end
 		end
@@ -109,6 +110,7 @@ local function PlaceIcons()
 				local was = levelOf[icon] or { level = icon:GetFrameLevel(),
 					fixed = icon.HasFixedFrameLevel and icon:HasFixedFrameLevel() or false }
 				levelOf[icon] = was
+				if a[3] and mod.TakeSharedIcon and mod.TakeSharedIcon(a[5], icon) then shared = true end
 				moved[icon] = icon:GetParent() or false
 				-- (read before it's given the layer: a frame given another parent takes its strata, and the
 				-- layer's HIGH was given back with the icon to its pin)
@@ -118,7 +120,7 @@ local function PlaceIcons()
 				-- (Questie fixes its icons' levels, from 2015 up: a fixed level stays put whatever the parent's,
 				-- under the view's art. Over the layer here, in Questie's own order; given back as the view ends)
 				if icon.SetFixedFrameLevel then icon:SetFixedFrameLevel(false) end
-				icon:SetFrameLevel(math.min(9950, iconLayer:GetFrameLevel() + 1 + math.max(0, math.min(30, was.level - 2015))))
+				icon:SetFrameLevel(math.min(9950, iconLayer:GetFrameLevel() + 1 + math.max(0, math.min(30, was.level - (mod.QuestieBase and mod.QuestieBase() or 2015)))))
 				if was.fixed and icon.SetFixedFrameLevel then icon:SetFixedFrameLevel(true) end
 			end
 			icon:ClearAllPoints()
@@ -162,6 +164,7 @@ local function GiveBackIcons()
 	wipe(moved)
 	wipe(at)
 	wipe(levelOf)
+	if shared then shared = false mod.GiveBackSharedIcons() end
 end
 
 -- the canvas where the view is: the host map's (x, y) at the view's centre at `scale`, as a scroll frame does
