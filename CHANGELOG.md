@@ -1,5 +1,14 @@
 # OpenMap changelog
 
+## Unreleased
+
+### Fixed
+
+- **No more freeze of many seconds as the map opens** (#780, reported by Syntax555 from the Deeprun Tram):
+  keeping townsfolk icons off other icons could take something far bigger than an icon for one, and fill the
+  memory working out what it covers. Anything that size is now left out, and the icons are sorted out less
+  often while the map opens.
+
 ## v0.8.19 (2026-12-13)
 
 ### New

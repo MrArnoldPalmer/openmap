@@ -26,6 +26,8 @@ mod.defaults.declutter = "hide"
 local REST = 0.12               -- seconds the view must be still before a pass
 local PAD = 1                   -- screen px kept between two icons
 local CELL = 48                 -- screen px: the grid the kept icons are looked up in
+local BIGGEST = 256             -- screen px: a box wider or taller than this is no icon (the screen is 768 high)
+local FARTHEST = 100000         -- screen px: nor is one this far off the screen
 
 -- sets laid out first (the higher the rank); NEVER: always kept; SKIP: lines and areas, not icons
 local RANK = { waypoint = 100, ping = 100, group = 95, friends = 95, userpins = 90, notes = 90,
@@ -61,13 +63,17 @@ local function Fade(pin, out)
 	end
 end
 
--- an icon's box on the screen (px), or nil when it isn't laid out
+-- an icon's box on the screen (px), or nil when it isn't laid out, or isn't an icon's: a pin as big as the map,
+-- or one whose scale isn't right yet as the map opens, filled millions of the grid's cells (a 19 s freeze and
+-- 2 GB of tables in the Deeprun Tram, #780)
 local function Box(f)
 	local x, y = f:GetCenter()
 	if not x then return end
 	local s = f:GetEffectiveScale()
 	local hw, hh = f:GetWidth() * s / 2 + PAD / 2, f:GetHeight() * s / 2 + PAD / 2
 	x, y = x * s, y * s
+	-- (written so that a size or place that isn't a number fails too)
+	if not (hw * 2 <= BIGGEST and hh * 2 <= BIGGEST and math.abs(x) <= FARTHEST and math.abs(y) <= FARTHEST) then return end
 	return x - hw, y - hh, x + hw, y + hh
 end
 
@@ -217,7 +223,7 @@ local function Pass()
 				x0, y0, x1, y1 = Box(pin)
 			end
 			Fade(pin, false)
-			Take(x0, y0, x1, y1)
+			if x0 then Take(x0, y0, x1, y1) end
 		else
 			-- (its box on its own place: less the shift it has now)
 			local ox, oy = pin.omDX or 0, pin.omDY or 0
@@ -324,8 +330,12 @@ After("ClearPinSet")
 do
 	local orig = S.SetPinSetOn
 	if type(orig) == "function" then
-		S.SetPinSetOn = function(...)
-			local a, b, c, d = orig(...)
+		S.SetPinSetOn = function(set, ...)
+			local was = set.on
+			local a, b, c, d = orig(set, ...)
+			-- (at once only for a set turned on or off; your pins are set again on every map change, and a
+			-- whole pass each time, in the middle of the map's opening, is part of #780)
+			if (was or false) == (set.on or false) then Dirty() return a, b, c, d end
 			driver:Hide()
 			local ok, err = pcall(Pass)
 			if not ok then geterrorhandler()(err) end
