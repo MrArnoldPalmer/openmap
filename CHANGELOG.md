@@ -1,17 +1,17 @@
 # OpenMap changelog
 
-## Unreleased
+## v0.8.19.1 (2026-12-16)
 
 ### Fixed
 
-- **No more freeze of many seconds as the map opens** (#780, reported by Syntax555 from the Deeprun Tram):
-  keeping townsfolk icons off other icons could take something far bigger than an icon for one, and fill the
-  memory working out what it covers. Anything that size is now left out, and the icons are sorted out less
-  often while the map opens.
-- **Questie's icons keep working with its next version** (#773, Logonz's heads-up and Questie API): Questie will
-  draw all its map icons on one shared layer, which OpenMap's way of placing them couldn't follow. OpenMap now
-  asks Questie to place them on the stitched map, the next zones' too, and still shows them in a fight and on
-  the controller's map. Nothing changes with the Questie you have now.
+- **No more freeze of many seconds as the map opens** (#780, reported by Syntax555 from the Deeprun Tram,
+  who also wrote a fix of their own, #783): keeping townsfolk icons off other icons could take something far
+  bigger than an icon for one, and fill the memory working out what it covers. Anything that size is now
+  left out, and the icons are sorted out less often while the map opens.
+- **Questie's icons keep working with its next version** (#773, with the API Logonz built into Questie for
+  map addons): Questie will draw all its map icons on one shared layer, which OpenMap's way of placing them
+  couldn't follow. OpenMap now asks Questie to place them on the stitched map, the next zones' too, and
+  still shows them in a fight and on the controller's map. Nothing changes with the Questie you have now.
 
 ## v0.8.19 (2026-12-13)
 

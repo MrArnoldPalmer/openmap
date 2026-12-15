@@ -4,8 +4,8 @@
 local _, ns = ...
 
 ns.MapChangelog = {
-	{ version = "Unreleased", date = "", heads = { [1] = "Fixed", }, items = {
-		"|cff6e2c0aNo more freeze of many seconds as the map opens|r (#780, reported by Syntax555 from the Deeprun Tram): keeping townsfolk icons off other icons could take something far bigger than an icon for one, and fill the memory working out what it covers. Anything that size is now left out, and the icons are sorted out less often while the map opens.",
+	{ version = "v0.8.19.1", date = "2026-12-16", heads = { [1] = "Fixed", }, items = {
+		"|cff6e2c0aNo more freeze of many seconds as the map opens|r (#780, reported by Syntax555 from the Deeprun Tram, who also wrote a fix of their own, #783): keeping townsfolk icons off other icons could take something far bigger than an icon for one, and fill the memory working out what it covers. Anything that size is now left out, and the icons are sorted out less often while the map opens.",
 	} },
 	{ version = "v0.8.19", date = "2026-12-13", heads = { [1] = "Fixed", }, items = {
 		"|cff6e2c0aThe mouse wheel zooms the map again|r (#738): when the map opened before its window had a size, v0.8.18 left the game's own zoom levels in place (the fix for #698), and they stayed until you changed maps, so the wheel did nothing. OpenMap's levels now go in a frame later, once the window has its size.",

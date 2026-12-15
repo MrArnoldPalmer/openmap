@@ -64,6 +64,7 @@ ns.Credits = {
 		{ "greenkms" },
 		{ "goldern" },
 		{ "lightspeed3m" },
+		{ "Logonz" },
 	} },
 	{ L["Map art"], {
 		{ "Blizzard Entertainment", L["the map art is the game's own"] },
