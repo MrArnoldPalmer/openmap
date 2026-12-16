@@ -34,6 +34,7 @@ function Pin(x, y)
 	function p:GetHeight() return 14 end
 	function p:IsShown() return self.shown end
 	function p:IsVisible() return self.shown end
+	function p:GetAlpha() return 1 end
 	function p:Show() self.shown = true end
 	function p:Hide() self.shown = false end
 	function p:GetParent() return visible end
@@ -44,6 +45,7 @@ end
 sets = {}
 function Set(key, pins) sets[key] = { pins = pins, frame = visible } end
 S = { PinSets = function() return sets end, Roots = function() return nil, visible end }
+function S.SetPinSetOn(set, on) set.on = on end
 function S.AddPin(set, x, y) local p = Pin(x, y) set.pins[#set.pins + 1] = p return p end
 mod = { defaults = {}, db = { declutter = "hide" } }
 ns = { MapStitch = S, GetModule = function() return mod end }
@@ -131,6 +133,45 @@ class DeclutterTests(unittest.TestCase):
             Pass()
             assert(a.shown and b.shown)
             assert(a.dx == 0 and (b.dx ~= 0 or b.dy ~= 0), 'the lesser one moved beside it')
+        """)
+
+    def test_a_box_that_is_no_icon_is_left_out(self):
+        # (#780: one as big as the zoomed map filled millions of grid cells, 19 s and 2 GB of tables)
+        self.lua.execute("""
+            local sizes = { 200000, math.huge, 0 / 0 }
+            for i = 1, 3 do
+                local big, t, u = Pin(100, 100), Pin(100, 100), Pin(300, 300)
+                big.GetWidth = function() return sizes[i] end
+                big.GetHeight = big.GetWidth
+                S.ForeignPins = function(fn) fn(big) end
+                Set("quests", { big }) Set("tf_vendor", { t, u })
+                local steps = 0
+                debug.sethook(function() steps = steps + 1 if steps > 50 then error("ran too long") end end, "", 10000)
+                Pass()
+                debug.sethook()
+                assert(t.shown and u.shown, 'nothing hidden for it')
+            end
+            S.ForeignPins = nil
+            -- (a townsfolk one of that size, and one far off)
+            local t, far, u = Pin(100, 100), Pin(1e300, 100), Pin(104, 100)
+            t.GetWidth = function() return 1e9 end
+            Set("quests", {}) Set("tf_vendor", { t, far, u })
+            Pass()
+            assert(t.shown and far.shown and u.shown)
+        """)
+
+    def test_only_a_set_turned_on_or_off_is_laid_out_at_once(self):
+        # (your pins' set is set again on every map change: a pass each time, as the map opens, #780)
+        self.lua.execute("""
+            q, t = Pin(100, 100), Pin(104, 100)
+            Set("quests", { q }) Set("tf_vendor", { t })
+            S.SetPinSetOn(sets.tf_vendor, true)
+            assert(not t.shown, 'turned on: at once')
+            t.shown, t.omClut = true, nil
+            S.SetPinSetOn(sets.tf_vendor, true)
+            assert(t.shown, 'on already: not yet')
+            Pass()
+            assert(not t.shown, 'with the next pass')
         """)
 
 

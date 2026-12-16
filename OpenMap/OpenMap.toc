@@ -87,6 +87,7 @@ Map\WorldMap.lua
 Map\Declutter.lua
 Map\Close.lua
 Map\Extras.lua
+Map\QuestieLayer.lua
 Map\Flights.lua
 Map\Routes.lua
 Map\Explore.lua
