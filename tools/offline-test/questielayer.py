@@ -1,4 +1,5 @@
-"""Questie's icons from the Questie that draws them on one shared layer (Map/QuestieLayer.lua, #773):
+"""Questie's icons from the Questie that draws them on one shared layer (Map/QuestieLayer.lua, #773): asked for
+through Questie.API only, and nothing of Questie's own read, moved or hooked:
 python -P tools/offline-test/questielayer.py
 
 Questie's side is a small stand-in with the same calls. To run the same tests against Questie's own code, give
@@ -187,6 +188,10 @@ local set = function(l, low) levels[#levels + 1] = l or "none" lowLevel = low re
 """
 
 
+EXTRAS = (ROOT / "Extras.lua").read_text(encoding="utf-8")
+QUESTIE_MODULE = re.search(r"\nlocal function QuestieModule\(\).*?\nend\n", EXTRAS, re.S).group(0)
+
+
 class Layer(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
@@ -206,7 +211,9 @@ class Layer(unittest.TestCase):
         self.lua.execute("""
             mod:SetupOwnView(map)
             mod.QUESTIE_MODULE = "Questie's HBDPins"
-            function mod.QuestieModule() return lib end
+            QuestieLoader = QuestieLoader or { _modules = { HBDPins = lib } }
+        """ + QUESTIE_MODULE + """
+            mod.QuestieModule = QuestieModule
             local function Icon(id, x, y)
                 local icon = Frame(UIParent)
                 icon:Hide() icon.level, icon.fixed = 2097, true
@@ -222,7 +229,7 @@ class Layer(unittest.TestCase):
         self.lua.execute("local f = assert(loadstring(..., '%s')) f(%s)" % (Path(path).name, args), Path(path).read_text(encoding="utf-8"))
 
     def set_up(self):
-        self.lua.execute("assert(mod.QuestieShared(lib)) mod.SetUpQuestieLayer(lib, map) NextFrame()")
+        self.lua.execute("mod.SetUpQuestieLayer(map) NextFrame()")
 
     def check(self, code, msg=None):
         self.assertTrue(self.lua.eval(code), msg or code)
@@ -232,7 +239,8 @@ class Layer(unittest.TestCase):
         self.check("not On(next_)")                         # (Questie alone: this zone's own map only)
         self.set_up()
         self.check("On(here) and On(next_)")
-        x = self.lua.eval("mod.PinRegistry(lib)[next_].layerX")
+        self.lua.execute("for icon, d in lib.EnumerateRegisteredWorldMapIcons() do if icon == next_ then nextX = d.layerX end end")
+        x = self.lua.eval("nextX")
         self.assertAlmostEqual(x, 1.2)                      # (a fifth into the zone to the right)
         self.check("not On(far)", "1.9 widths over: past the half width kept round the map")
 
@@ -276,81 +284,71 @@ class Layer(unittest.TestCase):
         self.lua.execute("for i = 1, 5 do Look(0.3, 0.3, 0.2, 0.2) end")
         self.assertEqual(self.lua.eval("tries"), 1)
 
-    def test_in_a_fight_on_the_own_view_and_back(self):
+    def test_nothing_of_questies_own_touched(self):
+        """its icons, their list and its module left alone, in a fight too (its makers' wish, #773)"""
+        self.lua.execute("""
+            touched = {}
+            before = {}
+            for _, t in ipairs({ lib, lib.worldmapProvider }) do
+                for k, v in pairs(t) do if type(v) == "function" then before[#before + 1] = { t, k, v } end end
+            end
+        """)
         self.set_up()
-        self.lua.execute("fight = true assert(mod.OwnViewStart()) NextFrame()")
-        self.check("here.shown and here.parent ~= map.layer and here.parent ~= UIParent")
-        self.assertEqual(self.lua.eval("here.scale"), 1, "the layer's scale kept on the view")
-        self.assertGreater(self.lua.eval("here.level"), 9000)
-        # (Questie's layer lets go of it: another refresh there doesn't size or move it)
-        self.check("(function() for icon in lib.EnumerateWorldMapIcons() do if icon == here then return false end end return true end)()")
-        self.lua.execute("fight = false mod.OwnViewStop(false)")
+        self.lua.execute("for _, b in ipairs(before) do if b[1][b[2]] ~= b[3] then touched[#touched + 1] = b[2] end end")
+        self.assertEqual(self.lua.eval("table.concat(touched, ' ')"), "", "a function of Questie's replaced")
+        self.lua.execute("""
+            for _, name in ipairs({ "EnumerateWorldMapIcons", "EnumerateRegisteredWorldMapIcons" }) do
+                local was = lib[name]
+                lib[name] = function(...) touched[#touched + 1] = name return was(...) end
+            end
+            for _, name in ipairs({ "RemovePinByIcon", "RemoveAllData", "RefreshAllData" }) do
+                local was = lib.worldmapProvider[name]
+                lib.worldmapProvider[name] = function(...) touched[#touched + 1] = name return was(...) end
+            end
+            for _, icon in ipairs({ here, next_, far }) do
+                for _, name in ipairs({ "SetParent", "Hide", "Show", "SetPoint", "SetFrameLevel", "SetFrameStrata", "SetScale" }) do
+                    icon[name] = function() touched[#touched + 1] = "icon:" .. name end
+                end
+            end
+            fight = true
+            assert(mod.OwnViewStart())
+            mod.OwnScanIcons() mod.OwnPlaceIcons() NextFrame()
+            fight = false
+            mod.OwnViewStop(false)
+        """)
+        self.assertEqual(self.lua.eval("table.concat(touched, ' ')"), "")
         self.check("On(here) and On(next_)")
-        self.assertEqual(self.lua.eval("here.level"), 2097)
-        self.assertEqual(self.lua.eval("here.strata"), "MEDIUM")
 
-    def test_the_map_closed_in_a_fight(self):
-        self.set_up()
-        self.lua.execute("fight = true mod.OwnViewStart() map.shown = false mod.OwnViewStop(false)")
-        self.check("not here.shown and here.parent == UIParent")
-        self.lua.execute("map.shown = true lib.worldmapProvider:RefreshAllData()")   # (as the game does on opening)
-        self.check("On(here)")
+    def test_an_older_questie_as_before(self):
+        self.lua.execute("Questie.API.SetWorldMapViewport = nil")    # (none of the map calls, or not all)
+        self.check("mod.QuestieApi() == nil and mod.QuestieModule() == lib")
+        self.lua.execute("mod.SetUpQuestieLayer(map) NextFrame()")
+        self.check("#levels == 0")
 
-    def test_no_icon_list_leaves_the_icons_off_the_fights_view_only(self):
-        self.lua.execute("lib.EnumerateRegisteredWorldMapIcons = nil")
-        self.set_up()
-        self.check("On(here)")
-        self.lua.execute("fight = true assert(mod.OwnViewStart()) mod.OwnViewStop(false)")
-        self.check("On(here)")
-
-    def test_a_list_of_another_shape(self):
-        for bad in ("function() error('gone') end", "function() return 1 end", "function() end", "true"):
-            self.lua.execute("lib.EnumerateRegisteredWorldMapIcons = " + bad)
-            self.assertIsNone(self.lua.eval("mod.PinRegistry(lib)"))
-
-    def test_nothing_on_blizzards_map_under_the_controllers_view(self):
-        self.lua.execute("GoTo(1) pad = true mod.HoldSharedIcons(lib, function() return pad end)")
-        self.check("not On(here)")
-        self.lua.execute("GoTo(2) GoTo(1)")
-        self.check("not On(here) and not On(next_)")
-        self.lua.execute("assert(mod.PinRegistry(lib)[here], 'still listed, for the view')")
-        self.lua.execute("pad = false lib.worldmapProvider:RefreshAllData()")
-        self.check("On(here)")
-
-    def test_an_older_questie_isnt_taken_for_it(self):
-        self.lua.execute("old = { worldmapPins = {}, worldmapProvider = { HandlePin = function() end } }")
-        self.check("not mod.QuestieShared(old)")
-        self.check("mod.PinRegistry(old) == old.worldmapPins and mod.TakeSharedIcon(old, here) == false")
+    def test_the_new_one_not_taken_for_a_library_to_take_over(self):
+        self.check("mod.QuestieModule() == nil")
+        self.check("next(mod.OwnPinLibs()) == nil")
 
 
-class Wired(unittest.TestCase):
-    """Extras.lua hands the new Questie to QuestieLayer.lua, and passes Declutter.lua its icons, not its layer"""
-    SRC = (ROOT / "Extras.lua").read_text(encoding="utf-8")
+class Reused(unittest.TestCase):
+    """An older Questie's icon let go since the last look at the list, its frame the minimap's now: not taken"""
 
-    def test_taken_over_without_handlepin(self):
-        fn = re.search(r"\nlocal function SetUpPins\(name, pins\).*?\nend\n", self.SRC, re.S).group(0)
+    def test_controller_view(self):
+        src = (ROOT / "PadView.lua").read_text(encoding="utf-8")
+        fn = re.search(r"\nfunction PlaceQuestie\(\).*?\nend\n", src, re.S).group(0)
         lua = LuaRuntime(unpack_returned_tuples=True)
-        lua.execute("""
-            map, questie, pinTemplates = {}, {}, {}
-            function PinSpec() return { template = "Questie-WorldMapLayer", questie = true } end
-            mod = { QuestieShared = function() return new end, SetUpQuestieLayer = function(p) got = p end }
-            lib = { worldmapProvider = {} }
-        """ + fn + "\nSetUp = SetUpPins")
-        self.assertEqual(lua.eval("SetUp('q', lib)"), "unknown")
-        lua.execute("new = true")
-        self.assertEqual(lua.eval("SetUp('q', lib)"), "done")
-        self.assertTrue(lua.eval("got == lib and questie.shared and pinTemplates['Questie-WorldMapLayer']"))
-
-    def test_the_layer_is_no_icon(self):
-        fn = re.search(r"\nfunction S\.ForeignPins\(fn\).*?\nend\n", self.SRC, re.S).group(0)
-        lua = LuaRuntime(unpack_returned_tuples=True)
-        lua.execute("""
-            S, seen = {}, {}
-            questie, pinTemplates = { shared = true, template = "layer" }, { layer = true, other = true }
-            map = { EnumeratePinsByTemplate = function(_, t) return pairs({ [t .. " pin"] = true }) end }
-            mod = { EachSharedIcon = function(fn) fn("icon", "layer pin") end }
-        """ + fn + "\nS.ForeignPins(function(pin) seen[pin] = true end)")
-        self.assertTrue(lua.eval("seen['icon'] and seen['other pin'] and not seen['layer pin']"))
+        lua.execute(GAME + """
+            questieLayer, view, questieShown = Frame(), Frame(), {}
+            zoom, u, v, QUESTIE_FROM, SHOW_CONTINENT = 8, 0.5, 0.5, 3, 2
+            S.Size = function() return 1000, 1000 end
+            function FitPx() return 1 end
+            kept, gone, minimap = Frame(UIParent), Frame(UIParent), Frame()
+            local pins = { [kept] = {}, [gone] = {} }
+            questieAt = { [kept] = { 0.5, 0.5, true, 0, pins }, [gone] = { 0.5, 0.5, true, 0, pins } }
+            pins[gone] = nil
+            gone:SetParent(minimap)
+        """ + fn + "\nPlaceQuestie()")
+        self.assertTrue(lua.eval("kept.parent == questieLayer and gone.parent == minimap and gone.shown"))
 
 
 if __name__ == "__main__":

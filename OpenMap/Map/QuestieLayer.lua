@@ -1,13 +1,14 @@
 --------------------------------------------------------------------------------
--- Questie's icons from the Questie that draws them all on one shared layer (its PRs 8769, 8770 and 8772, #773).
+-- Questie's icons from the Questie that draws them all on one shared layer (its PRs 8769, 8770, 8772 and
+-- 8791, #773), through Questie.API only.
 --
--- Until then each icon was a pin of its own on Blizzard's map, placed by a HandlePin Extras.lua wraps. Now one
--- pin holds them all, HandlePin is gone and the list of icons is Questie's own. On the usual map OpenMap asks
--- for what it needs through Questie.API: where each zone lies on the map underneath, how far round it icons
--- show, and the level they're drawn at. The own view in a fight and the controller's view aren't on Blizzard's
--- map, and Questie.API has nothing for that yet: there the icons are read from Questie's pin module
--- (EnumerateRegisteredWorldMapIcons) and put on OpenMap's view, as they were. Every read is guarded: a Questie
--- without one of these leaves its icons off those views, nothing else.
+-- Until then each icon was a pin of its own on Blizzard's map, placed by a HandlePin Extras.lua wraps. Now
+-- OpenMap asks Questie for what the stitched map needs: where each zone lies on the map underneath, how far
+-- round it icons show, and the levels they're drawn at. The icons themselves, their list and the module that
+-- keeps them are Questie's own: its makers asked that other addons leave them alone (a frame taken by OpenMap
+-- could be one Questie was using again elsewhere). So nothing here reads, moves or hooks them, and the own view
+-- in a fight and the controller's view, which aren't on Blizzard's map, show none of Questie's icons while
+-- Questie.API has nothing for them.
 --------------------------------------------------------------------------------
 
 local _, ns = ...
@@ -20,8 +21,7 @@ local ICONS_ABOVE = 5           -- OpenMap's icon sets' levels over S.iconLevel,
 local QUEST_OVER = 4            -- Questie's quest icons start this many levels over the base, its townsfolk on it
 local MOST_LEVEL = 8992         -- the highest base Questie takes
 
-local map
-local lib                       -- Questie's pin module, once it's one with a shared layer
+local map                       -- Blizzard's map, once set up
 local zones                     -- every map under the world's: { mapID ... }
 local placed = {}               -- the maps the zones have been placed on: mapID -> true
 local host, box                 -- the map the box is set on, and the box: { x0, y0, x1, y1 }
@@ -41,66 +41,8 @@ local function Api()
 	return api
 end
 
--- whether a copy of the pins library is the Questie with a shared layer, and OpenMap can ask it for its places
-function mod.QuestieShared(pins)
-	return type(pins) == "table" and type(pins.worldmapProvider) == "table"
-		and type(pins.worldmapProvider.HandlePin) ~= "function" and type(pins.worldmapPins) ~= "table"
-		and Api() ~= nil
-end
-
--- a library's icons, icon -> its data (read only), or nil: the table it shows, else the one its iterator walks
-function mod.PinRegistry(pins)
-	if type(pins) ~= "table" then return end
-	if type(pins.worldmapPins) == "table" then return pins.worldmapPins end
-	if type(pins.EnumerateRegisteredWorldMapIcons) ~= "function" then return end
-	local ok, _, list = pcall(pins.EnumerateRegisteredWorldMapIcons)
-	if ok and type(list) == "table" then return list end
-end
-
--- an icon about to be put on a view of OpenMap's: off the shared layer first, or the layer goes on sizing and
--- placing it there. (Questie leaves it hidden, unscaled, on UIParent.) Whether it was on a shared layer's Questie
-function mod.TakeSharedIcon(pins, icon)
-	if type(pins) ~= "table" or type(pins.worldmapPins) == "table" then return false end
-	local provider = pins.worldmapProvider
-	if type(provider) ~= "table" or type(provider.RemovePinByIcon) ~= "function" then return false end
-	return (pcall(provider.RemovePinByIcon, provider, icon))
-end
-
--- the icons taken, back on Questie's layer: it places every icon again, now or as the map next opens
-function mod.GiveBackSharedIcons()
-	local provider = lib and lib.worldmapProvider
-	if not provider then return end
-	provider.forceUpdate = true
-	if map and map:IsShown() and type(provider.RefreshAllData) == "function" then
-		pcall(provider.RefreshAllData, provider)
-	end
-end
-
--- the controller's view up (on() true): nothing on Questie's layer, which is on Blizzard's map under it
-function mod.HoldSharedIcons(pins, on)
-	if not mod.QuestieShared(pins) then return end
-	local provider = pins.worldmapProvider
-	if not provider.openmapPadView and type(provider.RefreshAllData) == "function" then
-		provider.openmapPadView = true
-		local Refresh = provider.RefreshAllData
-		provider.RefreshAllData = function(self, ...)
-			if on() then self.forceUpdate = true return end      -- (placed again once the view is gone)
-			return Refresh(self, ...)
-		end
-	end
-	if on() and type(provider.RemoveAllData) == "function" then pcall(provider.RemoveAllData, provider) end
-end
-
--- the level Questie's order starts from, for an icon given a level on another view
-function mod.QuestieBase() return level and level - 1 or 2015 end
-
--- each icon on the map now: fn(icon, the frame it's on)
-function mod.EachSharedIcon(fn)
-	if not lib or type(lib.EnumerateWorldMapIcons) ~= "function" then return end
-	local ok, _, list = pcall(lib.EnumerateWorldMapIcons)
-	if not ok or type(list) ~= "table" then return end
-	for icon, layer in pairs(list) do fn(icon, layer) end
-end
+-- Questie.API, if it's the Questie with the shared layer: it came with these calls
+mod.QuestieApi = Api
 
 local function Ask(fn, ...)
 	local ok, done = pcall(fn, ...)
@@ -151,7 +93,7 @@ end
 -- Questie told what the map shows now. Each new box has Questie look at every icon it has, so one is asked for
 -- only as the map underneath changes or the view leaves the last one, which has room round it
 local function Sync()
-	if not lib or failed or not map then return end
+	if failed or not map then return end
 	local api = Api()
 	if not api or api.isReady == false then return end
 	if (mod.OwnViewOn and mod.OwnViewOn()) or (mod.PadViewOn and mod.PadViewOn()) then return end
@@ -182,16 +124,15 @@ local function Sync()
 end
 mod.SyncQuestieLayer = Sync
 
--- Extras.lua's, as it finds Questie's pin module
-function mod.SetUpQuestieLayer(pins, worldMap)
-	if lib == pins then Sync() return end
-	local first = not lib
-	lib, map = pins, worldMap
-	if first then
+-- Extras.lua's, as it looks for the copies of the pins library
+function mod.SetUpQuestieLayer(worldMap)
+	local api = Api()
+	if not api then return end
+	if not map then
+		map = worldMap
 		map:HookScript("OnShow", function() Sync() C_Timer.After(0, Sync) C_Timer.After(0.5, Sync) end)
 		hooksecurefunc(map, "OnMapChanged", Sync)
 		tinsert(S.viewHooks, Sync)
-		local api = Api()
 		if type(api.RegisterOnReady) == "function" then pcall(api.RegisterOnReady, function() Sync() end) end
 	end
 	Sync()

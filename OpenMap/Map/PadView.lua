@@ -613,12 +613,9 @@ local function PinLibs()
 	return out
 end
 
-local function OnView() return built and On() end
-
 -- each library's provider wrapped once: nothing put on Blizzard's map while the view is on
 local function HoldPins()
 	for _, lib in pairs(PinLibs()) do
-		if mod.HoldSharedIcons then mod.HoldSharedIcons(lib, OnView) end
 		local provider = lib.worldmapProvider
 		if type(provider) == "table" and type(provider.HandlePin) == "function" and not provider.openmapPadView then
 			provider.openmapPadView = true
@@ -650,14 +647,13 @@ end
 local function ScanQuestie()
 	wipe(questieAt)
 	for name, lib in pairs(PinLibs()) do
-		if mod.HoldSharedIcons then mod.HoldSharedIcons(lib, OnView) end   -- (any Questie drew since)
-		local pins = mod.PinRegistry and mod.PinRegistry(lib) or lib.worldmapPins   -- (QuestieLayer.lua)
+		local pins = lib.worldmapPins
 		local questie = name == QUESTIE_LIB or name == mod.QUESTIE_MODULE
 		if type(pins) == "table" then
 			for icon, data in pairs(pins) do
 				if type(icon) == "table" and type(data) == "table" and icon.SetPoint and not (questie and icon.type == "line") then
 					local ok, wu, wv = pcall(IconWorld, icon, data)
-					if ok and wu and wv then questieAt[icon] = { wu, wv, questie, tonumber(data.worldMapShowFlag) or 0, lib } end
+					if ok and wu and wv then questieAt[icon] = { wu, wv, questie, tonumber(data.worldMapShowFlag) or 0, pins } end
 				end
 			end
 		end
@@ -680,11 +676,9 @@ function PlaceQuestie()
 			local x, y = (at[1] - u) * W * px, (at[2] - v) * H * px
 			local on
 			if at[3] then on = questieOn else on = zoom >= QUESTIE_FROM or at[4] >= SHOW_CONTINENT end
-			if on and x > -hw and x < hw and y > -hh and y < hh then
-				if icon:GetParent() ~= questieLayer then
-					if at[3] and mod.TakeSharedIcon then mod.TakeSharedIcon(at[5], icon) end
-					icon:SetParent(questieLayer)
-				end
+			-- (still the library's for the map: its frame may be the minimap's by now, OwnView.lua)
+			if on and at[5][icon] and x > -hw and x < hw and y > -hh and y < hh then
+				if icon:GetParent() ~= questieLayer then icon:SetParent(questieLayer) end
 				icon:ClearAllPoints()
 				icon:SetPoint("CENTER", questieLayer, "CENTER", x, -y)
 				icon:Show()
