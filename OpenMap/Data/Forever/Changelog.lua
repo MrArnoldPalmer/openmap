@@ -4,7 +4,7 @@
 local _, ns = ...
 
 ns.MapChangelog = {
-	{ version = "Unreleased", date = "", heads = { [1] = "Fixed", }, items = {
+	{ version = "v0.8.19.2", date = "2026-12-16", heads = { [1] = "Fixed", }, items = {
 		"|cff6e2c0aWith Questie's next version, OpenMap leaves Questie's own icons alone|r (#773, asked by Logonz of Questie): it goes only through the API Questie gives map addons. Questie's icons stay on the usual map. The map in a fight and the controller's map won't show them with that version, until Questie has a way to offer them there. With the Questie you have now they show on every map, as before.",
 		"|cff6e2c0aA Questie icon could vanish from the minimap|r after the map was open in a fight or with a controller (#773, found by Logonz): OpenMap could take an icon Questie had just put to use on the minimap, and leave it hidden.",
 	} },

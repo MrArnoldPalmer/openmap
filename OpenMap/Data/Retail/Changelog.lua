@@ -4,7 +4,7 @@
 local _, ns = ...
 
 ns.MapChangelog = {
-	{ version = "Unreleased", date = "", heads = { [1] = "Fixed", }, items = {
+	{ version = "v0.8.19.2", date = "2026-12-16", heads = { [1] = "Fixed", }, items = {
 		"|cff6e2c0aAnother addon's icon could vanish from the minimap|r after the map was open in a fight (#773, found by Logonz of Questie): OpenMap could take an icon the addon had just put to use on the minimap, and leave it hidden.",
 	} },
 	{ version = "v0.8.19.1", date = "2026-12-16", heads = { [1] = "Fixed", }, items = {
