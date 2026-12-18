@@ -295,6 +295,13 @@ class IconMirrorTests(unittest.TestCase):
         # (far: 0.4, 0.4 in the world, 800 view px off at zoom 8: past the view's half-width, 400)
         self.assertEqual(self.lua.eval("far.parent"), None)
 
+    def test_one_the_library_let_go_and_used_again_left_alone(self):
+        # (Questie unloads an icon in the fight and its frame is the minimap's: between two looks at the list, #773)
+        self.lua.execute("minimap = Frame(nil) lib.worldmapPins[near] = nil near:SetParent(minimap) near:Show() mod.OwnViewPlace()")
+        self.assertTrue(self.lua.eval("near.parent == minimap and near.shown"))
+        self.lua.execute("mod.OwnViewStop(false)")
+        self.assertTrue(self.lua.eval("near.parent == minimap and near.shown"), "taken, then left hidden as the map closed")
+
     def test_over_the_layer_though_its_level_is_fixed(self):
         # (test15: Questie's icons kept their fixed 2101, under the view's art)
         layer = self.lua.eval("near.parent")

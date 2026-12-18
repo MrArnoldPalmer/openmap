@@ -4,6 +4,10 @@
 local _, ns = ...
 
 ns.MapChangelog = {
+	{ version = "v0.8.19.2", date = "2026-12-16", heads = { [1] = "Fixed", }, items = {
+		"|cff6e2c0aWith Questie's next version, OpenMap leaves Questie's own icons alone|r (#773, asked by Logonz of Questie): it goes only through the API Questie gives map addons. Questie's icons stay on the usual map. The map in a fight and the controller's map won't show them with that version, until Questie has a way to offer them there. With the Questie you have now they show on every map, as before.",
+		"|cff6e2c0aA Questie icon could vanish from the minimap|r after the map was open in a fight or with a controller (#773, found by Logonz): OpenMap could take an icon Questie had just put to use on the minimap, and leave it hidden.",
+	} },
 	{ version = "v0.8.19.1", date = "2026-12-16", heads = { [1] = "Fixed", }, items = {
 		"|cff6e2c0aNo more freeze of many seconds as the map opens|r (#780, reported by Syntax555 from the Deeprun Tram, who also wrote a fix of their own, #783): keeping townsfolk icons off other icons could take something far bigger than an icon for one, and fill the memory working out what it covers. Anything that size is now left out, and the icons are sorted out less often while the map opens.",
 		"|cff6e2c0aQuestie's icons keep working with its next version|r (#773, with the API Logonz built into Questie for map addons): Questie will draw all its map icons on one shared layer, which OpenMap's way of placing them couldn't follow. OpenMap now asks Questie to place them on the stitched map, the next zones' too, and still shows them in a fight and on the controller's map. Nothing changes with the Questie you have now.",
@@ -85,9 +89,5 @@ ns.MapChangelog = {
 		"|cff6e2c0aSearch finds the Deeprun Tram|r, at its way in from Stormwind, from the game's own tables (#131).",
 		"|cff6e2c0aThe quill's inks and widths on a dungeon's map|r: pick them on the dungeon pen's bar, shared with the world map's quill (#333).",
 		"A warning naming OpenMap can still come up as the quest tracker redraws, on levelling up most often (\"GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by 'OpenMap'\", #531). It's only a message. The fix, the stitched map on a frame of its own, is planned for v0.9.",
-	} },
-	{ version = "v0.8.15", date = "2026-11-29", heads = { [1] = "Fixed", }, items = {
-		"|cff6e2c0aNo \"action blocked\" from opening the map or the quest log in a fight|r: since v0.8.14, opening the world map or the quest log in combat gave \"Interface action failed because of an AddOn\" (SetPassThroughButtons, or SetPropagateMouseClicks), blaming OpenMap (#516, #528, #536). The map's icons wait for the fight to end again to set which mouse buttons pass through them, as up to v0.8.13. This isn't set up in a battleground or arena, so Report AFK from a group member's dot stays the game's (#472). If you came in from the world and Report AFK is blocked there, OpenMap says so once in chat: a /reload in the battleground fixes it.",
-		"|cff6e2c0aThe search box on the map's title bar can be seen|r: \"Find a place\" was drawn under the window's title bar, with the quest log open or closed. It's over the title bar now, left of the window's buttons.",
 	} },
 }

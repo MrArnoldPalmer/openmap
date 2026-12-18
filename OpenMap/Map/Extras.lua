@@ -537,9 +537,12 @@ local DEFAULT_TEMPLATE = "HereBeDragonsPinsTemplate"
 
 -- Questie 12.8 and later: its copy is one of its own modules (QuestieLoader's HBDPins), not in LibStub,
 -- with a template of its own (pins.worldmapPinTemplate); read from Questie's module list, so an older
--- Questie isn't given an empty one (ImportModule makes what it doesn't find)
+-- Questie isn't given an empty one (ImportModule makes what it doesn't find). None from the Questie that
+-- draws its icons on one layer: its icons and their module are its own, asked through Questie.API only
+-- (QuestieLayer.lua, #773), so nothing that goes by this touches them
 local QUESTIE_MODULE = "Questie's HBDPins"
 local function QuestieModule()
+	if mod.QuestieApi and mod.QuestieApi() then return end
 	local loader = _G.QuestieLoader
 	local modules = type(loader) == "table" and rawget(loader, "_modules")
 	local pins = type(modules) == "table" and rawget(modules, "HBDPins")
@@ -627,13 +630,6 @@ mod.LiftQuestie = LiftQuestie
 local function SetUpPins(name, pins)
 	local spec = PinSpec(name, pins)
 	local provider = pins and pins.worldmapProvider
-	-- (Questie with one layer for all its icons, no HandlePin: asked through its API, QuestieLayer.lua)
-	if spec.questie and mod.QuestieShared and mod.QuestieShared(pins) then
-		questie.pins, questie.template, questie.shared = pins, spec.template, true
-		pinTemplates[spec.template] = true       -- (the layer rests with the other addons' icons while zooming)
-		mod.SetUpQuestieLayer(pins, map)
-		return "done"
-	end
 	if type(provider) ~= "table" or type(provider.HandlePin) ~= "function" then return "unknown" end
 	if provider.openmapPins then return "done" end
 	local at = NoteAdds(pins)
@@ -781,6 +777,7 @@ local function SetUpAllPins(opening)
 			if type(name) == "string" and (name:match("^HereBeDragons.*%-Pins%-2%.0$") or PIN_LIBS[name]) then One(name, lib) end
 		end
 	end
+	if mod.SetUpQuestieLayer then mod.SetUpQuestieLayer(map) end   -- (Questie with Questie.API's map calls: QuestieLayer.lua)
 	local q = QuestieModule()
 	if q then One(QUESTIE_MODULE, q) end
 end
@@ -802,19 +799,12 @@ local function SetUpAllPinsAndWait()
 	if next(pending) then PinRetry.at = GetTime() PinRetry:Show() end
 end
 
--- each of Questie's icons on the map: fn(icon or nil, the pin it's on)
-local function EachQuestieIcon(fn)
-	if questie.shared then mod.EachSharedIcon(fn) return end
-	for pin in map:EnumeratePinsByTemplate(questie.template or "HereBeDragonsPinsTemplateQuestie") do fn(pin.icon, pin) end
-end
-local function QuestieRegistry() return mod.PinRegistry and mod.PinRegistry(questie.pins) or questie.pins.worldmapPins or {} end
-
 -- for /openmap status: Questie's pins, and how many are on the map now
 function mod.QuestieStatus()
 	if not questie.pins then return nil end
 	local registered, shown = 0, 0
-	for _ in pairs(QuestieRegistry()) do registered = registered + 1 end
-	EachQuestieIcon(function() shown = shown + 1 end)
+	for _ in pairs(questie.pins.worldmapPins or {}) do registered = registered + 1 end
+	for _ in map:EnumeratePinsByTemplate(questie.template or "HereBeDragonsPinsTemplateQuestie") do shown = shown + 1 end
 	return registered, shown, questie.placed, questie.ours, questie.moved
 end
 
@@ -823,14 +813,15 @@ end
 function mod.QuestieKinds()
 	if not questie.pins then return nil end
 	local all, on = {}, {}
-	for icon in pairs(QuestieRegistry()) do
+	for icon in pairs(questie.pins.worldmapPins or {}) do
 		local t = type(icon) == "table" and type(icon.data) == "table" and tostring(icon.data.Type or "?") or "?"
 		all[t] = (all[t] or 0) + 1
 	end
-	EachQuestieIcon(function(icon)
+	for pin in map:EnumeratePinsByTemplate(questie.template or "HereBeDragonsPinsTemplateQuestie") do
+		local icon = pin.icon
 		local t = type(icon) == "table" and type(icon.data) == "table" and tostring(icon.data.Type or "?") or "?"
 		on[t] = (on[t] or 0) + 1
-	end)
+	end
 	local out = {}
 	for t, n in pairs(all) do out[#out + 1] = ("%s %d/%d"):format(t, n, on[t] or 0) end
 	table.sort(out)
@@ -844,8 +835,9 @@ function mod.QuestieLost()
 	local n = { pins = 0, pinHidden = 0, noIcon = 0, offPin = 0, hidden = 0, faint = 0, under = 0, visible = 0,
 		size = 0, scale = 0, pinScale = 0, level = 0 }
 	local top = S.artTop or 0
-	EachQuestieIcon(function(icon, pin)
+	for pin in map:EnumeratePinsByTemplate(questie.template or "HereBeDragonsPinsTemplateQuestie") do
 		n.pins = n.pins + 1
+		local icon = pin.icon
 		if not pin:IsShown() then n.pinHidden = n.pinHidden + 1 end
 		if not icon then
 			n.noIcon = n.noIcon + 1
@@ -861,7 +853,7 @@ function mod.QuestieLost()
 			n.pinScale = n.pinScale + (pin:GetScale() or 1)
 			n.level = math.max(n.level, icon:GetFrameLevel() or 0)
 		end
-	end)
+	end
 	return n
 end
 
@@ -1396,10 +1388,6 @@ end
 function S.ForeignPins(fn)
 	if not map then return end
 	for template in pairs(pinTemplates) do
-		-- (Questie's layer is as big as the map: its icons are passed, not it)
-		if not (questie.shared and template == questie.template) then
-			for pin in map:EnumeratePinsByTemplate(template) do fn(pin) end
-		end
+		for pin in map:EnumeratePinsByTemplate(template) do fn(pin) end
 	end
-	if questie.shared then mod.EachSharedIcon(fn) end
 end

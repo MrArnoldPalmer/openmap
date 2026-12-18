@@ -1,5 +1,12 @@
 # OpenMap changelog
 
+## v0.8.19.2 (2026-12-16)
+
+### Fixed
+
+- **Another addon's icon could vanish from the minimap** after the map was open in a fight (#773, found by Logonz
+  of Questie): OpenMap could take an icon the addon had just put to use on the minimap, and leave it hidden.
+
 ## v0.8.19.1 (2026-12-16)
 
 ### Fixed
